@@ -26,6 +26,218 @@ def test_llm_thumbnail_is_limited_to_512_pixels(tmp_path: Path) -> None:
         assert image.size == (512, 256)
 
 
+def _bloco(id_: str, tipo: str, texto: str = "") -> dict:
+    conteudo = {"rich_text": [{"plain_text": texto}]} if texto else {"rich_text": []}
+    return {"id": id_, "type": tipo, tipo: conteudo}
+
+
+def test_resolver_ancora_slot_skips_nested_subheadings_of_matched_topic() -> None:
+    # "Main Archetype" (h3) owns nested h4 children ("Archetypal Family",
+    # "Generational Foresight") that are part of its own body and must stay
+    # BEFORE the image; only a same-or-shallower heading (or a divider) ends
+    # the topic. Mirrors the real encyclopedia structure that exposed the bug
+    # (stopping at the very first child heading cut topics off too early).
+    blocos = [
+        _bloco("h-archetype", "heading_3", "Main Archetype"),
+        _bloco("p-sanctuary", "paragraph", "Sanctuary Builder"),
+        _bloco("h-family", "heading_4", "Archetypal Family: Making"),
+        _bloco("p-family-body", "paragraph", "..."),
+        _bloco("h-foresight", "heading_4", "Generational Foresight"),
+        _bloco("p-foresight-body", "paragraph", "..."),
+        _bloco("h-emotional", "heading_3", "Emotional Landscape"),
+        _bloco("p-emotional-body", "paragraph", "..."),
+    ]
+    bloco_textos_heading = {
+        b["id"]: b[b["type"]]["rich_text"][0]["plain_text"]
+        for b in blocos
+        if b["type"].startswith("heading_")
+    }
+
+    destino = pipeline_imagens._resolver_ancora_slot(
+        {"slot_name": "IMG-ARCHETYPE"},
+        "IMG-ARCHETYPE",
+        blocos,
+        bloco_textos_heading,
+        {},
+        None,
+    )
+
+    assert destino == "p-foresight-body"
+
+
+def test_resolver_ancora_slot_returns_substyle_anchor_directly() -> None:
+    # Unlike every other slot, a substyle's anchor id is already the correct
+    # insertion point by the time it reaches this function (computed by
+    # _resolver_ancoras_substyle, tested below) — substyles are paragraphs,
+    # not headings, so the generic heading-boundary walk used for every
+    # other slot does not apply to them; this branch must just pass it
+    # through, not try to "walk to the end of a topic" on it again.
+    destino = pipeline_imagens._resolver_ancora_slot(
+        {"slot_name": "IMG-SUBSTYLE NOMADIC AFGHAN", "substyle": "NOMADIC AFGHAN"},
+        "IMG-SUBSTYLE",
+        [],
+        {},
+        {"NOMADIC AFGHAN": "p-sub1-body"},
+        None,
+    )
+    assert destino == "p-sub1-body"
+
+
+def _bloco_texto(id_: str, tipo: str, texto: str) -> dict:
+    return _bloco(id_, tipo, texto)
+
+
+def test_resolver_ancoras_substyle_stops_at_divider_when_one_exists() -> None:
+    # Alpine's real page: each substyle paragraph is followed by its own
+    # image(s) and then a divider before the next substyle begins.
+    blocos = [
+        _bloco_texto("h-substyles", "heading_3", "Substyles or Variations"),
+        _bloco_texto("p-intro", "paragraph", "Alpine encompasses seven distinct substyles..."),
+        _bloco_texto("p-sub1", "paragraph", "Swiss Chalet Heritage | Heritage Mountain Living — the historical core"),
+        _bloco_texto("img-sub1", "image", ""),
+        _bloco_texto("divider-1", "divider", ""),
+        _bloco_texto("p-sub2", "paragraph", "Luxury Alpine | Ski Resort Sophistication — mid-century glass"),
+        _bloco_texto("img-sub2", "image", ""),
+        _bloco_texto("divider-2", "divider", ""),
+        _bloco_texto("h-next", "heading_3", "Phylogenetic Mapping"),
+    ]
+    bloco_textos = {b["id"]: b[b["type"]]["rich_text"][0]["plain_text"] if b[b["type"]].get("rich_text") else "" for b in blocos}
+    bloco_textos_heading = {b["id"]: bloco_textos[b["id"]] for b in blocos if b["type"].startswith("heading_")}
+
+    anchors = pipeline_imagens._resolver_ancoras_substyle(
+        ["SWISS CHALET HERITAGE", "LUXURY ALPINE"], blocos, bloco_textos, bloco_textos_heading,
+    )
+
+    assert anchors["SWISS CHALET HERITAGE"] == "img-sub1"
+    assert anchors["LUXURY ALPINE"] == "img-sub2"
+
+
+def test_resolver_ancoras_substyle_stops_at_next_substyle_paragraph_without_divider() -> None:
+    # Americana's real page: substyle paragraphs run back-to-back with NO
+    # divider between them at all — only the next substyle's own paragraph
+    # marks where the previous one's body ends.
+    blocos = [
+        _bloco_texto("h-substyles", "heading_3", "Substyles"),
+        _bloco_texto("p-rockwell", "paragraph", "Rockwell Small Town Ideal (1940s-1960s) — Rockwell's idealized register"),
+        _bloco_texto("img-rockwell", "image", ""),
+        _bloco_texto("p-rural", "paragraph", "Rural Americana (1800s-present) — Land, agricultural labor"),
+        _bloco_texto("p-urban", "paragraph", "Urban Americana (1900s-present) — Metropolitan density"),
+        _bloco_texto("img-rural", "image", ""),
+        _bloco_texto("p-vintage", "paragraph", "Vintage Americana (1950s-1970s) — Mobility and the open road"),
+        _bloco_texto("h-next", "heading_3", "Phylogenetic Mapping"),
+    ]
+    bloco_textos = {b["id"]: b[b["type"]]["rich_text"][0]["plain_text"] if b[b["type"]].get("rich_text") else "" for b in blocos}
+    bloco_textos_heading = {b["id"]: bloco_textos[b["id"]] for b in blocos if b["type"].startswith("heading_")}
+
+    anchors = pipeline_imagens._resolver_ancoras_substyle(
+        ["ROCKWELL SMALL TOWN IDEAL", "RURAL AMERICANA", "URBAN AMERICANA", "VINTAGE AMERICANA"],
+        blocos, bloco_textos, bloco_textos_heading,
+    )
+
+    assert anchors["ROCKWELL SMALL TOWN IDEAL"] == "img-rockwell"
+    # Rural's own paragraph has no image of its own in this fixture — its
+    # anchor must stay its own paragraph, never wander into Urban's.
+    assert anchors["RURAL AMERICANA"] == "p-rural"
+    assert anchors["URBAN AMERICANA"] == "img-rural"
+    assert anchors["VINTAGE AMERICANA"] == "p-vintage"
+
+
+def test_mover_slot_adds_as_new_variant_when_destination_has_room(tmp_path: Path) -> None:
+    # Dragging HERO onto an already-occupied ANATOMY (1 of up to
+    # MAX_IMAGES_PER_SLOT=3 used) must simply add the dragged file as
+    # ANATOMY's 2nd variant — not swap ANATOMY's existing photo back into
+    # HERO's slot. That auto-swap was the actual cause of a real bug report:
+    # the user drags HERO into ANATOMY expecting ANATOMY to gain a variant,
+    # but the old code evicted ANATOMY's original photo into HERO's slot
+    # instead, which looked exactly like "the Anatomy picture duplicated
+    # into both places" even though no bytes were literally duplicated.
+    import aesthetics_pipeline as editorial
+
+    final = tmp_path / "1GENESIS" / "GENESIS FINAL"
+    final.mkdir(parents=True)
+    slots = editorial.build_slots("GENESIS")
+    hero, anatomy = slots[1], slots[3]
+    (final / f"{hero['nome_seo']}.png").write_bytes(b"HERO-1")
+    (final / f"{anatomy['nome_seo']}.png").write_bytes(b"ANATOMY-1")
+
+    with TestClient(pipeline_imagens.app) as client:
+        resp = client.post("/pasta/GENESIS/mover-slot", json={
+            "pasta_raiz": str(tmp_path), "arquivo": f"{hero['nome_seo']}.png",
+            "origem_index": 1, "destino_index": 3,
+        })
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["ocupante_arquivado"] is None
+
+    restantes = {p.name: p.read_bytes() for p in final.iterdir() if p.is_file()}
+    assert len(restantes) == 2
+    assert restantes[f"{anatomy['nome_seo']}.png"] == b"ANATOMY-1"
+    assert restantes[data["arquivo_novo_nome"]] == b"HERO-1"
+    assert not (final / f"{hero['nome_seo']}.png").exists()
+
+
+def test_mover_slot_archives_bumped_occupant_when_destination_is_full(tmp_path: Path) -> None:
+    # Only when the destination is already at MAX_IMAGES_PER_SLOT must
+    # something be bumped to make room — and it is archived to
+    # _substituidas (same convention as trocar-slot/remover-imagem), never
+    # teleported back into the origin slot.
+    import aesthetics_pipeline as editorial
+
+    final = tmp_path / "1GENESIS" / "GENESIS FINAL"
+    final.mkdir(parents=True)
+    slots = editorial.build_slots("GENESIS")
+    hero, anatomy = slots[1], slots[3]
+    (final / f"{hero['nome_seo']}.png").write_bytes(b"HERO-1")
+    (final / f"{anatomy['nome_seo']}.png").write_bytes(b"ANATOMY-1")
+    (final / f"{anatomy['nome_seo']} - 2.png").write_bytes(b"ANATOMY-2")
+    (final / f"{anatomy['nome_seo']} - 3.png").write_bytes(b"ANATOMY-3")
+
+    with TestClient(pipeline_imagens.app) as client:
+        resp = client.post("/pasta/GENESIS/mover-slot", json={
+            "pasta_raiz": str(tmp_path), "arquivo": f"{hero['nome_seo']}.png",
+            "origem_index": 1, "destino_index": 3,
+        })
+    assert resp.status_code == 200, resp.text
+    data = resp.json()
+    assert data["ocupante_arquivado"] == f"{anatomy['nome_seo']}.png"
+
+    restantes = {p.name: p.read_bytes() for p in final.iterdir() if p.is_file()}
+    assert len(restantes) == 3  # 2 original other variants + the newly moved-in HERO file
+    assert not (final / f"{hero['nome_seo']}.png").exists()
+    arquivado = final / "_substituidas" / f"{anatomy['nome_seo']}.png"
+    assert arquivado.read_bytes() == b"ANATOMY-1"
+
+
+def test_dedupe_pasta_completa_catches_same_picture_saved_in_two_formats(tmp_path: Path) -> None:
+    # Confirmed live in production: the exact same photo got auto-classified
+    # once into IMG-INTRO as a .png and again into IMG-HERO as a .webp — a
+    # raw download's native format next to an earlier run's curated copy of
+    # the identical shot. Byte-hash dedup (_file_hash) never catches this
+    # since the two files' bytes are completely different; only decoding to
+    # pixels (the new perceptual-hash pass) does.
+    final = tmp_path / "FINAL"
+    final.mkdir(parents=True)
+    imagem = Image.new("RGB", (64, 64), "red")
+    for x in range(64):
+        imagem.putpixel((x, x), (0, 255, 0))
+    imagem.save(final / "ANCIENT EGYPTIAN 0 IMG-INTRO aesthetic title fashion art poster - 1.png")
+    imagem.save(final / "ANCIENT EGYPTIAN 1 IMG-HERO iconic avant garde fashion editorial - 3.webp")
+    # A genuinely different image must survive untouched.
+    outra = Image.new("RGB", (64, 64), "blue")
+    outra.save(final / "ANCIENT EGYPTIAN 4 IMG-ARCHETYPE Eternal Architect archetype portrait avant garde fashion.png")
+
+    arquivados = pipeline_imagens._dedupe_pasta_completa(final)
+
+    assert len(arquivados) == 1
+    assert arquivados[0]["duplicata_visual"] is True
+    restantes = {p.name for p in final.iterdir() if p.is_file()}
+    assert "ANCIENT EGYPTIAN 1 IMG-HERO iconic avant garde fashion editorial - 3.webp" not in restantes
+    assert "ANCIENT EGYPTIAN 0 IMG-INTRO aesthetic title fashion art poster - 1.png" in restantes
+    assert "ANCIENT EGYPTIAN 4 IMG-ARCHETYPE Eternal Architect archetype portrait avant garde fashion.png" in restantes
+    arquivado = final / "_substituidas" / "ANCIENT EGYPTIAN 1 IMG-HERO iconic avant garde fashion editorial - 3.webp"
+    assert arquivado.exists()
+
+
 def test_eagle_falls_back_to_local_images(monkeypatch, tmp_path: Path) -> None:
     image_path = tmp_path / "brief.png"
     Image.new("RGB", (20, 20), "blue").save(image_path)
@@ -695,7 +907,7 @@ def test_idstudio_root_serves_static_panel_and_opens_browser(monkeypatch) -> Non
         response = client.get("/")
 
     assert response.status_code == 200
-    assert "IDstudio — Painel de Direção de Arte &amp; Automação" in response.text
+    assert "IDstudio — Creative Intelligence" in response.text
     assert opened_urls == ["http://127.0.0.1:8000"]
 
 

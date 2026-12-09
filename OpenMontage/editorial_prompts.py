@@ -1,0 +1,37 @@
+"""Editorial prompt contracts for the collectible 1001 Aesthetics art book."""
+QUALITY = "Full-page collectible art-book quality. No text, letters, numbers, logos, branding, signatures, captions, watermark, borders, interface elements, or graphic overlay."
+PALETTE = "Use the attached color palette as the native chromatic language, with natural hierarchy and no off-palette contamination. Reference palette: {colors}."
+SUBJECT = "Editorial thesis: {description}. Fashion is the primary visual event; every silhouette, material, object, environment, body attitude, atmosphere and photographic decision must belong unmistakably to {name}. Avoid generic fashion, generic luxury, costume, collage and arbitrary surrealism."
+INTRO = """{name} aesthetic text in diegetic style: {name}. Create an iconic fashion and fine-art poster photograph, immediately recognizable through its defining silhouettes, materials, objects, environment and image-making language. The sole textual element must reproduce {name} exactly, once only, physically integrated into the scene as something native to this world, never flat typography or overlay. It must be readable but discovered within the image, secondary to fashion. Use the attached color palette and emblem as native visual references. Bold, immersive, materially convincing, impossible to confuse with a neighboring aesthetic. No additional text, logos, watermark, borders or graphic overlay."""
+HERO = """Create the single most impactful definitive fashion image of {name}: an iconic, full-page hero editorial with a powerful visual idea, unmistakable silhouette, material culture, atmosphere and spatial logic. Fashion is the primary visual event, not generic luxury or a standard editorial pose. Use the attached palette as its native chromatic language. """
+FORM = """Reveal the FORM of {name}: a sculptural fine-art fashion study of its defining silhouettes, construction, geometry, proportions, surfaces, layering and spatial organization. Show how light and shadow reveal its essential shape. The garment and its structure are the subject; do not reduce this to a generic close-up or mood image. """
+ANATOMY = """Reveal the ANATOMY and essential embodied aesthetic sensation of {name}. Focus on fashion construction and tactile material evidence: seams, textile behavior, hardware, silhouette against skin and the physical details that make this aesthetic recognizable in its essence. Use an intentional editorial crop; retain convincing anatomy. """
+ARCHETYPE = """{name} aesthetic archetype: {archetype}. Create the definitive portrait of the person this aesthetic produces, not a model merely wearing a look. Resolve casting, age, grooming, garment construction, posture and gesture from the aesthetic's internal logic. Place the figure in its characteristic spatial and emotional relationship to the world. Light reveals the material qualities this aesthetic values. Photograph with the cinematic language native to this world, leaving a lasting sensory imprint. """
+SENSORY = """Create a deeply sensory fine-art fashion photograph of {name} that feels physically present in the viewer's body. Translate its defining tactile qualities into matter, skin, air, temperature, weight, pressure, movement, proximity or stillness, as appropriate to this world. Never illustrate sensation symbolically. Fabric, surfaces, atmosphere and body must physically respond to each other. Intimate or expansive according to the aesthetic; avoid generic sensuality and theatrical emotion. """
+FUNCTION = """Show {name} actively functioning in lived life. Identify its essential social, expressive, protective, communicative or identity function and reveal it in one believable situation through dress, behavior, gesture, interaction, objects and use of space. It must feel discovered, not staged: the aesthetic is genuinely being used, not displayed. One or several figures only as naturally required. Avoid generic lifestyle imagery. """
+FRAME = """Reveal the visual boundary of {name}. Its core identity remains unmistakable while subtle edge details approach neighboring aesthetics, hybrids or oppositions. One coherent world, never a split comparison or collage. Show what this aesthetic accepts, transforms, resists or refuses through real fashion, material, spatial and photographic decisions. Visually intelligent and slightly unstable at its edges, secure at its core. """
+SUBSTYLE = """{name}: {substyle}. Create a fine-art fashion photograph of this specific substyle within its parent aesthetic. The parent is the silent foundation; this variation is the clear visual authority. Isolate its precise deviation: what it adds, removes, exaggerates, transforms or refuses. Make this concrete in silhouette, material, gesture, ritual, environment, color or image texture, never generic variation or costume. It must be impossible to confuse with the parent or a neighboring substyle. """
+FINAL = """{name} aesthetic outdoors, past on the left and future on the right, one full-body fashion figure walking toward the future. Create the definitive last-view fine-art fashion photograph: a seamless left-to-right evolution from inherited history to what this same world is becoming. The moving figure is the living bridge, with garment and material behavior evolving naturally. Rich concrete evidence on both sides; never a timeline, split screen, collage or vague futurism. Immediate, seductive and with exceptional afterimage power. """
+# Legacy hand-curated FINAL folders also carry IMG-FASHION, IMG-BEAUTY and
+# IMG-INTERIOR SPACES slots (see aesthetics_pipeline.EXTRA_SLOT_ORDER). They
+# are real editorial slots, so the audit prompt must exist for them too —
+# otherwise modo "substituir" crashed with KeyError('FASHION') on any
+# aesthetic whose FINAL folder still carries the legacy trio.
+FASHION = """Show FASHION in {name}: the definitive garment story of this aesthetic — silhouettes, tailoring, fabrics, layering, accessories and styling exactly as its own culture would wear them. Fashion is the primary visual event and must read as native to {name}, never as generic runway, generic streetwear or costume. """
+BEAUTY = """Show BEAUTY in {name}: hair, skin, makeup and grooming as this aesthetic imagines them — the face and body presentation its culture produces and admires. The beauty language must be unmistakably native to {name}; avoid generic glamour, generic editorial beauty and costume. """
+INTERIOR_SPACES = """Show the characteristic INTERIOR SPACES of {name}: the rooms, materials, furniture, objects, light and spatial organization its world builds around itself. The environment must be identifiable as native to {name} through real material and spatial decisions, never a generic decorated set. """
+_EXTRA_SLOT_TEMPLATES = {
+    "FASHION": FASHION,
+    "BEAUTY": BEAUTY,
+    "INTERIOR SPACES": INTERIOR_SPACES,
+}
+
+
+
+def build_prompt(name: str, slot_name: str, colors: str, archetype: str, substyle: str | None, description: str) -> str:
+    prefixo = slot_name.removeprefix("IMG-")
+    template = SUBSTYLE if slot_name.startswith("IMG-SUBSTYLE") else _EXTRA_SLOT_TEMPLATES.get(prefixo) or globals()[prefixo]
+    prompt = template.format(name=name, archetype=archetype, substyle=substyle, description=description)
+    if slot_name == "IMG-INTRO":
+        return prompt + "\nReference palette: " + colors
+    return prompt + SUBJECT.format(name=name, description=description) + "\n" + PALETTE.format(colors=colors) + "\n" + QUALITY

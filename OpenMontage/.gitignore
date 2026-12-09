@@ -80,6 +80,23 @@ pixabay_music_*
 .curadoria_status.json
 .kittl-profile/
 .midjourney-profile/
+browser_profiles/
+
+# Vendored third-party source snapshot (not this project's own code)
+_temp_openmontage_src/
+
+# Downloaded third-party binaries (ffmpeg, etc. — not source)
+bin/
+
+# Server logs
+*.log
+
+# Ad-hoc job run state (regenerable)
+/jobs/
+
+# Editor/manual backups left next to a source file
+*.backup
+*.bak
 
 # OS
 .DS_Store

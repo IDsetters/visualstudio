@@ -87,6 +87,8 @@ N° 006 · EQUILIBRIUM | Six forces, one stillness · PT: EQUILÍBRIO
 🎨 Equilibrium Slate #2F3A47 · Graphite Pulse #4A5F7F · Breathing Teal #4F868E · Counterweight Ochre #AB7F4B · Accent Mauve #9B8FA3 · Fulcrum Brass #D2B684 · Luminous Cream #F4EFE7
 https://app.notion.com/p/27a7f812e16280708198ffa1429fa25c
 
+
+
 N° 007 · ZENITH | Nowhere left above · PT: ZÊNITE
 🤔💡 Philosophical & Conceptual · 🔴 Primary · 👑 Bold & Confident
 📍 TECHNIQUE ↑ → INTENTIONALITY ↑ · XX — continuity by transmission
@@ -385,33 +387,8 @@ N° 025 · Advertising | Want, manufactured on schedule · PT: PUBLICIDADE
 📍 SEMIOTICS ↑ → EFFECT ↑ · XX — continuity by revision
 🃏 Archetype: Attention Broker
 🎪 Personas: 🎯 Desire Architect · 🔍 Pattern Decoder · 🎬 Narrative Weaver
-🖌️ Substyles (26):
-  📺 GOLDEN AGE ADVERTISING [Mad Men Era, Madison Avenue, Cultural Mythology, Classic Sophistication, 1950–1970]
-  🎯 MINIMALIST ADVERTISING [Apple Simplicity, Clean Communication, Less-Is-More Design, Modern Efficiency, 1980s–Present]
-  🎪 GUERRILLA ADVERTISING [Street/ambient disruption, tactical stunts, surprise placements, 1990s–Present]
-  📱 DIGITAL ADVERTISING [Algorithm targeting, platform-native formats, interactive persuasion, 2000s–Present]
-  💎 LUXURY ADVERTISING [Premium restraint, status codes, controlled scarcity, 1900s–Present]
-  🤝 PURPOSE-LED MESSAGING [Purpose-led messaging, community alignment, values signaling, 2000s–Present]
-  📻 RETRO ADVERTISING [Heritage revival, analog print language, nostalgic cues, 1990s–Present]
-  🧪 A/B TEST LAB ADVERTISING [Variant systems, multivariate iteration, control vs challenger creative, 2010s–Present]
-  🧠 NEURO-OPTIMIZED ADVERTISING [Attention metrics, salience engineering, cognitive bias tuning, 2000s–Present]
-  🧾 DIRECT RESPONSE ADVERTISING [Offer-first structure, measurable conversion, copy-driven proof blocks, 1920s–Present]
-  🪧 OOH SIGNAL ADVERTISING [Billboard physics, distance legibility, single-idea dominance, 1900s–Present]
-  📺 TVC STORYBOARD ADVERTISING [30-second narrative compression, hero shot grammar, mnemonic tagline, 1950s–Present]
-  🎙️ AUDIO BRANDING ADVERTISING [Sonic logos, mnemonic hooks, voice-as-trust device, 1930s–Present]
-  🧷 PACKAGING-AS-ADVERTISING [Shelf impact, instant category read, claim hierarchy on pack, 1900s–Present]
-  🛍️ RETAIL THEATER ADVERTISING [Point-of-sale choreography, window story, impulse mechanics, 1900s–Present]
-  📬 CRM / LIFECYCLE ADVERTISING [Retention persuasion, segmentation, trigger-based messaging, 2000s–Present]
-  🔎 SEARCH INTENT ADVERTISING [Query-matched promises, scarcity of words, landing-page congruence, 2000s–Present]
-  📰 NATIVE / EDITORIAL ADVERTISING [Culture-mimic tone, credibility borrowing, disclosure tension, 2010s–Present]
-  🎬 INFLUENCER PERFORMANCE ADVERTISING [Persona-driven proof, parasocial trust, CTA in vernacular, 2010s–Present]
-  🧩 MEME-ENGINEERING ADVERTISING [Format hijacking, replication through humor, remixable templates, 2010s–Present]
-  🧿 SYMBOL-LOCKUP ADVERTISING [Logo as ritual seal, brand marks as belonging cues, minimal copy, 1900s–Present]
-  🧯 CRISIS / REPUTATION ADVERTISING [Trust repair, apology craft, institutional tone, 1900s–Present]
-  🌱 GREEN CLAIMS ADVERTISING [Sustainability signaling, substantiation-first proof, greenwashing defenses, 2000s–Present]
-  🏁 LAUNCH MOMENT ADVERTISING [Countdown drama (only if true), release choreography, first-week conversion, 1900s–Present]
-  🧠 CATEGORY CREATION ADVERTISING [Naming new behavior, framing the “why now,” building new mental models, 1900s–Present]
-  🤖 GENERATIVE CREATIVE ADVERTISING [AI-assisted variant explosion, prompt-to-asset pipelines, brand-voice constraints, 2020s–Present]
+🖌️ Substyles (7):
+📺 GOLDEN AGE ADVERTISING [Mad Men Era, Madison Avenue, Cultural Mythology, Classic Sophistication, 1950–1970] | 🎯 MINIMALIST ADVERTISING [Apple Simplicity, Clean Communication, Less-Is-More Design, Modern Efficiency, 1980s–Present] | 🎪 GUERRILLA ADVERTISING [Street/ambient disruption, tactical stunts, surprise placements, 1990s–Present] | 📱 DIGITAL ADVERTISING [Algorithm targeting, platform-native formats, interactive persuasion, 2000s–Present] | 💎 LUXURY ADVERTISING [Premium restraint, status codes, controlled scarcity, 1900s–Present] | 🤝 PURPOSE-LED MESSAGING [Purpose-led messaging, community alignment, values signaling, 2000s–Present] | 📻 RETRO ADVERTISING [Heritage revival, analog print language, nostalgic cues, 1990s–Present]
 🎨 Briefing Slate #2D4050 · Trust Maritime #003365 · Mahogany Desk #8A4514 · Focus Group Teal #1B7A7A · Campaign Aqua #2FA39E · Persuasion Vermillion #E8412A · Disruption Fuchsia #FE1492 · Achievement Aureate #F4CF48 · Comp Board Manila #E6D2B6 · Pinstripe White #FDD3CB
 https://app.notion.com/p/2767f812e16280bf8216f6e8655db5f4
 
@@ -6404,7 +6381,7 @@ N° 404 · Greek Revival | Stuart and Revett's 1762 Athens Measured Again · PT:
   🏦 BANKING TEMPLES FINANCIAL AUTHORITY [Commercial Grandeur Expression, Economic Institution Art, Classical Finance Design, Banking Architecture, 19th Century]
   🎓 EDUCATIONAL CLASSICISM ACADEMIC TRADITION [University Architecture Honor, Scholarly Authority Expression, Institutional Learning Art, Educational Design, 19th Century]
   🏘️ DOMESTIC REVIVAL RESIDENTIAL CLASSICISM [Middle-Class Aspiration Expression, Suburban Classical Honor, Domestic Grandeur Art, Home Architecture, 19th Century]
-🎨 Survey-Line Iron Black #2C2C29 · Portico Crimson #7B1818 · Pediment Porphyry #6A3D6A · Shutter Olive #5C6B3C · Antefix Terracotta #B54828 · Balustrade Verdigris #4A7B6E · Revival Slate #6C7C8D · Gilt-Molding Ochre #C7A854 · Portland Stone Grey #FEC0B8 · Pentelic Cream #F0E6D2 · Revival Marble #FFF3F4 · Revival Ivory #FFFCED
+🎨 Survey-Line Iron Black #2C2C29 · Portico Crimson #7B1818 · Pediment Porphyry #6A3D6A · Shutter Olive #5C6B3C · Antefix Terracotta #B54828 · Balustrade Verdigris #4A7B6E · Revival Slate #6C7C8D · Gilt-Molding Ochre #C7A854 · Portland Stone Rose #FEC0B8 · Pentelic Cream #F0E6D2 · Revival Marble #FFF3F4 · Revival Ivory #FFFCED
 https://app.notion.com/p/2827f812e162800da6c6f53b88413dbe
 
 N° 405 · Groovy | Liquid Light Shows Under Haight-Ashbury Blacklight · PT: GROOVY
